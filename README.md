@@ -1,101 +1,115 @@
-# Personal Knowledge - Personal Information Management System
+# 个人信息管理系统 (Personal Knowledge)
 
-A full-stack personal information management system for notes, diary entries, and collected excerpts.
+全方位个人知识库/信息管理系统，支持：
+- 📝 **笔记/文章** - 富文本编辑，知识整理
+- 📔 **生活日记** - 日常记录，支持心情/天气标签
+- 📚 **收藏摘录** - 保存文章摘录，支持来源链接和个人批注
+- 🏷️ **灵活标签系统** - 多维度分类整理所有内容
+- 🔍 **全文搜索** - 跨内容类型搜索
+- 🔐 **单用户密码认证** - 保护隐私
+- 📤 **完整数据导出** - 全量 JSON 备份
+- 🌓 **深色/浅色主题** - 跟随系统自动切换
+- 🐳 **Docker Compose 一键部署**
 
-## Features
+## 技术栈
 
-- 📝 **Notes & Articles** - Rich text editing with tagging
-- 📔 **Diary & Life Journal** - Daily journaling with mood/weather tracking
-- 📚 **Collections** - Save excerpts, quotes, and bookmarks from the web
-- 🏷️ **Flexible Tagging** - Organize content across all types
-- 🔍 **Full-text Search** - Search across all content types
-- 🔐 **Single-user Authentication** - Password protection for personal use
-- 📤 **Export All** - Full JSON export of your data
-- 🌓 **Dark/Light Mode** - Auto dark mode support
-- 🐳 **Docker Compose Deployment** - One-click deployment
+- **后端**: Python FastAPI + SQLAlchemy + SQLite（单文件零依赖）
+- **前端**: React 18 + TypeScript + Tailwind CSS + TipTap 富文本编辑器
+- **数据库**: SQLite
+- **部署**: Docker Compose
 
-## Tech Stack
-
-- **Backend**: Python FastAPI + SQLAlchemy + SQLite
-- **Frontend**: React 18 + TypeScript + Tailwind CSS + TipTap (rich text editor)
-- **Database**: SQLite (single file, zero dependency)
-
-## Quick Start with Docker Compose
+## 快速开始
 
 ```bash
-# Clone the repo
-git clone <your-repo-url>
+# 克隆项目
+git clone https://github.com/SimenYY/personal-knowledge
 cd personal-knowledge
 
-# Copy env example
+# 复制环境变量示例
 cp backend/.env.example backend/.env
-# Edit backend/.env to set your SECRET_KEY
+# 编辑 backend/.env 设置 SECRET_KEY
+# 可以用这个命令生成：openssl rand -hex 32
 
-# Start everything
+# 一键启动
 docker-compose up -d
 ```
 
-## First Run
+## 首次使用 - 创建管理员账号
 
-After starting, open `http://localhost` (or your domain). You'll need to create the first user:
+启动后需要手动创建第一个用户（账号密码）：
 
-1. Connect to the SQLite database:
 ```bash
+# 进入数据库
 cd backend/data
 sqlite3 pim.db
+
+# 插入用户（替换成你自己的用户名和密码哈希）
+INSERT INTO users (username, password_hash) VALUES ('你的用户名', 'bcrypt加密后的密码');
 ```
 
-2. Insert your first user (replace username and password hash):
-```sql
-INSERT INTO users (username, password_hash) VALUES ('your-username', '$bcrypt$your-password-hash');
-```
+### 如何生成密码哈希？
 
-To generate a password hash, you can do:
 ```python
-python -c "from passlib.context import CryptContext; ctx = CryptContext(schemes=['bcrypt'], deprecated='auto'); print(ctx.hash(input('Enter password: ')))"
+python -c "
+from passlib.context import CryptContext
+ctx = CryptContext(schemes=['bcrypt'], deprecated='auto')
+print(ctx.hash(input('输入密码: ')))
+"
 ```
 
-## Development
+## 开发模式
 
-**Backend**:
+**后端**:
 ```bash
 cd backend
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-**Frontend**:
+**前端**:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-## Project Structure
+## 项目结构
 
 ```
 backend/
 ├── app/
-│   ├── api/           # API route handlers
-│   ├── crud/          # CRUD operations
+│   ├── api/           # API 路由处理器
+│   ├── crud/          # CRUD 操作
 │   ├── __init__.py
-│   ├── auth.py        # Authentication
-│   ├── database.py    # Database connection
-│   ├── main.py        # FastAPI entry point
-│   ├── models.py      # SQLAlchemy models
-│   └── schemas.py     # Pydantic schemas
+│   ├── auth.py        # JWT 认证
+│   ├── database.py    # 数据库连接
+│   ├── main.py        # FastAPI 入口
+│   ├── models.py      # SQLAlchemy 模型
+│   └── schemas.py     # Pydantic 模型
 frontend/
 ├── src/
-│   ├── components/    # React components
-│   ├── pages/         # Page components
-│   ├── hooks/         # React hooks
-│   ├── services/      # API service methods
-│   ├── types/         # TypeScript type definitions
-│   ├── utils/         # Utility functions
-│   ├── App.tsx        # Root component
-│   └── main.tsx       # Entry point
+│   ├── components/    # React 共享组件
+│   ├── pages/         # 页面组件
+│   ├── hooks/         # React Hooks
+│   ├── services/      # API 服务调用
+│   ├── types/         # TypeScript 类型定义
+│   ├── utils/         # 工具函数
+│   ├── App.tsx         # 根组件
+│   └── main.tsx        # 入口
 ```
 
-## License
+## 功能说明
+
+| 功能 | 说明 |
+|------|------|
+| 笔记/文章 | 富文本编辑，适合长篇知识整理 |
+| 日记/生活记录 | 按月份浏览，支持心情和天气标签，适合日常感悟 |
+| 摘录收藏 | 保存网页文章片段、好句摘录，支持来源 URL 和个人批注 |
+| 标签管理 | 创建/编辑/删除标签，任何内容都可以打多个标签 |
+| 全文搜索 | 搜索所有内容类型的标题和内容 |
+| 数据导出 | 一次性导出所有数据为 JSON 备份 |
+| 认证 | 单用户密码登录，JWT 保持登录 |
+
+## 许可证
 
 MIT
